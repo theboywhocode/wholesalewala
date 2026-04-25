@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Wholesale Wala — App Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F3EE;
+  --surface:#FFFFFF;
+  --surface2:#F8F7F4;
+  --border:#E5E2DA;
+  --border2:#D0CCC2;
+  --text:#1A1814;
+  --text2:#6B6760;
+  --text3:#9E9A94;
+  --accent:#2B5CE6;
+  --accent-bg:#EEF2FD;
+  --accent-text:#1A3DA8;
+  --green:#1A7A4A;
+  --green-bg:#E8F5EE;
+  --red:#C23B22;
+  --red-bg:#FDECEA;
+  --amber:#8B5E00;
+  --amber-bg:#FEF3DC;
+  --r:14px;
+  --r-sm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.outer{display:flex;gap:32px;align-items:flex-start;justify-content:center;max-width:900px;width:100%}
+.phone-frame{width:390px;flex-shrink:0;background:var(--text);border-radius:44px;padding:10px;box-shadow:0 40px 80px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.08) inset}
+.phone-inner{background:var(--surface);border-radius:36px;overflow:hidden;height:780px;display:flex;flex-direction:column;position:relative}
+.statusbar{background:var(--surface);padding:14px 28px 0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.statusbar-time{font-size:15px;font-weight:600;font-family:'DM Mono',monospace}
+.statusbar-icons{display:flex;gap:6px;align-items:center}
+.topbar{padding:8px 20px 12px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-left{display:flex;flex-direction:column;min-width:0}
+.topbar-title{font-size:17px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-sub{font-size:12px;color:var(--text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.icon-btn:active{transform:scale(.95)}
+.role-pill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;background:var(--accent-bg);color:var(--accent-text);cursor:pointer;border:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.screen{flex:1;overflow-y:auto;padding:16px 20px;background:var(--surface);display:none}
+.screen.active{display:block}
+.screen::-webkit-scrollbar{width:0}
+.bottomnav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;padding:6px 4px 10px}
+.navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;padding:4px;cursor:pointer;color:var(--text3);font-size:10px;font-family:'DM Sans',sans-serif;font-weight:500}
+.navbtn.active{color:var(--accent)}
+.navbtn svg{width:22px;height:22px}
+.navbtn:active{opacity:.7}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card-flat{background:var(--surface2);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px}
+
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px 14px}
+.metric-label{font-size:11px;color:var(--text3);font-weight:500;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.metric-val{font-size:22px;font-weight:600;letter-spacing:-.5px;font-family:'DM Mono',monospace}
+.val-blue{color:var(--accent)}
+.val-green{color:var(--green)}
+.val-red{color:var(--red)}
+
+.sh{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px}
+.sh:first-child{margin-top:0}
+
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.1px}
+.b-new{background:var(--accent-bg);color:var(--accent-text)}
+.b-packed{background:var(--amber-bg);color:var(--amber)}
+.b-dispatched{background:#EAF0FE;color:#2455C9}
+.b-delivered{background:var(--green-bg);color:var(--green)}
+.b-overdue{background:var(--red-bg);color:var(--red)}
+
+.order-row{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.order-row:active{opacity:.7}
+.order-name{font-size:14px;font-weight:600}
+.order-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.divider{height:1px;background:var(--border);margin:10px 0}
+.row-flex{display:flex;align-items:center;gap:10px}
+
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;font-family:'DM Mono',monospace}
+.avatar-lg{width:44px;height:44px;font-size:14px}
+
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.item-row:last-child{border-bottom:none}
+
+.prog-wrap{background:var(--surface2);border-radius:4px;height:4px;margin-top:6px;overflow:hidden}
+.prog{height:4px;border-radius:4px;background:var(--accent)}
+
+.switcher{display:flex;background:var(--surface2);border-radius:var(--r-sm);padding:3px;gap:2px;margin-bottom:12px;border:1px solid var(--border)}
+.sw{flex:1;padding:6px;text-align:center;font-size:12px;font-weight:500;border-radius:6px;cursor:pointer;border:none;background:none;color:var(--text3);font-family:'DM Sans',sans-serif}
+.sw.active{background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:var(--shadow)}
+
+.btn{width:100%;padding:13px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--text);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;letter-spacing:-.1px}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-sm{padding:6px 12px;font-size:12px;width:auto;border-radius:20px}
+.btn:active{transform:scale(.98)}
+
+.step-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--text3);flex-shrink:0}
+.step-done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.step-active{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.step-line{width:1px;height:14px;background:var(--border);margin-left:10px}
+
+.stock-low{font-size:11px;color:var(--red);font-weight:500}
+.stock-ok{font-size:11px;color:var(--green);font-weight:500}
+
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block;vertical-align:middle;margin-left:2px}
+
+.info-panel{width:360px;flex-shrink:0;display:none}
+@media(min-width:800px){.info-panel{display:block}}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.info-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.info-body{font-size:13px;color:var(--text2);line-height:1.6}
+.info-tag{display:inline-block;font-size:11px;font-weight:500;padding:5px 10px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);color:var(--text2);margin:3px 3px 0 0;cursor:pointer}
+.info-tag.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.info-logo{font-size:20px;font-weight:700;letter-spacing:-1px;color:var(--text);margin-bottom:4px}
+.info-logo span{color:var(--accent)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;font-size:13px;font-weight:500;padding:10px 18px;border-radius:30px;z-index:999;transition:transform .3s;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+input[type=number],input[type=text]{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--r-sm);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none}
+input:focus{border-color:var(--accent)}
+
+.role-banner{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:6px 10px;border-radius:20px;margin-bottom:14px}
+.role-dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.cart-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;font-family:'DM Mono',monospace}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif}
+.qty-val{font-size:13px;font-weight:600;font-family:'DM Mono',monospace;min-width:18px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<div class="outer">
+
+  <div class="info-panel">
+    <div class="info-card">
+      <div class="info-logo">Wholesale<span>Wala</span></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px;line-height:1.5">Multi-role wholesale prototype — every screen adapts to who is logged in.</div>
+      <div class="info-title">Pick a role</div>
+      <div id="role-tags" style="margin-bottom:4px"></div>
+    </div>
+    <div class="info-card">
+      <div class="info-title">How each role differs</div>
+      <div class="info-body">
+        <div style="margin-bottom:10px"><strong style="color:var(--text)">Business Owner</strong> — full dashboard, all orders, all stock, all payments, all deliveries.</div>
+        <div style="margin-bottom:10px"><strong style="color:var(--text)">Shop Staff</strong> — take orders, manage stock, no financials. Payments tab hidden.</div>
+        <div style="margin-bottom:10px"><strong style="color:var(--text)">PG Owner</strong> — browse catalog, place own order, track delivery, view own ledger only.</div>
+        <div><strong style="color:var(--text)">Delivery Boy</strong> — today's stops only, mark delivered, collect cash on delivery.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="phone-inner">
+      <div class="statusbar">
+        <span class="statusbar-time" id="clock">9:41</span>
+        <div class="statusbar-icons">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="4" width="3" height="8" rx="1"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="1"/><rect x="9" y="1" width="3" height="11" rx="1"/><rect x="13.5" y="0" width="2.5" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.5C10.5 2.5 12.7 3.5 14.3 5.2L15.5 4C13.6 2 11 1 8 1S2.4 2 .5 4L1.7 5.2C3.3 3.5 5.5 2.5 8 2.5Z" opacity=".4"/><path d="M8 5C9.7 5 11.2 5.7 12.3 6.8L13.5 5.6C12.1 4.2 10.2 3.5 8 3.5S3.9 4.2 2.5 5.6L3.7 6.8C4.8 5.7 6.3 5 8 5Z" opacity=".7"/><path d="M8 7.5C9.1 7.5 10.1 8 10.8 8.8L12 7.6C11 6.6 9.6 6 8 6S5 6.6 4 7.6L5.2 8.8C5.9 8 6.9 7.5 8 7.5Z"/><circle cx="8" cy="11" r="1.5"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><path d="M23 4.5v3a2 2 0 000-3z" fill="currentColor" opacity=".4"/></svg>
+        </div>
+      </div>
+
+      <div class="topbar" id="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title" id="tb-title">Wholesale Wala</div>
+          <div class="topbar-sub" id="tb-sub">Good morning, Rahul ☀️</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="role-pill" id="role-pill" onclick="showScreen('roles')">Owner</button>
+          <div class="icon-btn" onclick="showScreen('notif')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="screen active" id="s-home"><div id="home-content"></div></div>
+      <div class="screen" id="s-orders"><div id="orders-content"></div></div>
+      <div class="screen" id="s-order-detail"><div id="od-content"></div></div>
+      <div class="screen" id="s-stock"><div id="stock-content"></div></div>
+      <div class="screen" id="s-payments"><div id="payments-content"></div></div>
+      <div class="screen" id="s-payment-detail"><div id="pd-content"></div></div>
+      <div class="screen" id="s-delivery"><div id="delivery-content"></div></div>
+      <div class="screen" id="s-delivery-detail"><div id="dd-content"></div></div>
+      <div class="screen" id="s-catalog"><div id="catalog-content"></div></div>
+      <div class="screen" id="s-cart"><div id="cart-content"></div></div>
+      <div class="screen" id="s-ledger"><div id="ledger-content"></div></div>
+
+      <div class="screen" id="s-notif">
+        <div class="sh">Today</div>
+        <div class="card-flat"><div style="font-size:13px;font-weight:600">New order — Sunshine PG</div><div style="font-size:12px;color:var(--text3);margin-top:2px">12 items · ₹2,840 · 5 min ago</div></div>
+        <div class="card-flat"><div style="font-size:13px;font-weight:600">Low stock: Basmati Rice</div><div style="font-size:12px;color:var(--text3);margin-top:2px">3 bags remaining · reorder needed</div></div>
+        <div class="card-flat"><div style="font-size:13px;font-weight:600;color:var(--red)">Payment overdue: Sunrise Stay</div><div style="font-size:12px;color:var(--text3);margin-top:2px">₹12,400 · 18 days past due</div></div>
+        <div class="card-flat"><div style="font-size:13px;font-weight:600;color:var(--green)">Delivered: Green Valley PG</div><div style="font-size:12px;color:var(--text3);margin-top:2px">Raju marked delivered · 11:42 AM</div></div>
+      </div>
+
+      <div class="screen" id="s-roles">
+        <div style="font-size:15px;font-weight:600;margin-bottom:4px">Switch view</div>
+        <div style="font-size:13px;color:var(--text3);margin-bottom:16px">Each role sees a different home, orders, stock, delivery and payment view.</div>
+        <div id="roles-list"></div>
+      </div>
+
+      <div class="bottomnav" id="bottomnav"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const orders=[
+  {id:'WW-1042',name:'Sunshine PG',addr:'14 Civil Lines, Kamla Nagar',items:[{n:'Basmati Rice 5kg',q:3,p:320},{n:'Tata Salt 1kg',q:10,p:22},{n:'Amul Butter 500g',q:5,p:265},{n:'Surf Excel 1kg',q:4,p:110}],status:'new',amt:2840,owner:'sunshine'},
+  {id:'WW-1041',name:'Delhi Boys Hostel',addr:'7 Mall Road, Kamla Nagar',items:[{n:'Fortune Oil 1L',q:6,p:155},{n:'Maggi 12pk',q:4,p:145},{n:'Tata Tea 500g',q:8,p:175}],status:'packed',amt:1650,owner:'delhi-boys'},
+  {id:'WW-1040',name:'Green Valley PG',addr:'22 Vishwas Nagar',items:[{n:'Aashirvaad Atta 10kg',q:5,p:410},{n:'Ariel 1kg',q:3,p:220},{n:'Parle-G',q:20,p:10},{n:'Horlicks 500g',q:4,p:310}],status:'dispatched',amt:3200,owner:'green-valley'},
+  {id:'WW-1039',name:'City Boys PG',addr:'5 Kingsway Camp',items:[{n:'Tata Salt 1kg',q:8,p:22},{n:'Maggi 12pk',q:6,p:145}],status:'new',amt:980,owner:'city-boys'},
+  {id:'WW-1038',name:'Sunrise Stay',addr:'30 Model Town',items:[{n:'Basmati Rice 5kg',q:10,p:320},{n:'Fortune Oil 1L',q:8,p:155}],status:'delivered',amt:4440,owner:'sunrise'},
+  {id:'WW-1037',name:'Lotus PG',addr:'11 Hudson Lane',items:[{n:'Amul Ghee 1kg',q:4,p:640},{n:'Tata Salt 1kg',q:12,p:22}],status:'delivered',amt:2824,owner:'lotus'},
+  {id:'WW-1036',name:'Modern Home PG',addr:'3 Vijay Nagar',items:[{n:'Aashirvaad Atta 10kg',q:3,p:410}],status:'new',amt:1230,owner:'modern-home'},
+  {id:'WW-1035',name:'Friends PG',addr:'18 GTB Nagar',items:[{n:'Surf Excel 1kg',q:5,p:110},{n:'Ariel 1kg',q:3,p:220}],status:'dispatched',amt:1210,owner:'friends'},
+  {id:'WW-1034',name:'Comfort Stay',addr:'9 Shakti Nagar',items:[{n:'Parle-G',q:40,p:10},{n:'Tata Tea 500g',q:6,p:175}],status:'delivered',amt:1450,owner:'comfort'},
+  {id:'WW-1033',name:'Sunshine PG',addr:'14 Civil Lines, Kamla Nagar',items:[{n:'Fortune Oil 1L',q:4,p:155},{n:'Maggi 12pk',q:3,p:145}],status:'delivered',amt:1055,owner:'sunshine'},
+];
+
+const inventory=[
+  {name:'Basmati Rice 5kg',cat:'grain',stock:3,unit:'bags',reorder:20,sell:320,buy:280},
+  {name:'Aashirvaad Atta 10kg',cat:'grain',stock:18,unit:'bags',reorder:15,sell:410,buy:360},
+  {name:'Tata Salt 1kg',cat:'fmcg',stock:6,unit:'packs',reorder:50,sell:22,buy:18},
+  {name:'Fortune Oil 1L',cat:'fmcg',stock:24,unit:'bottles',reorder:20,sell:155,buy:132},
+  {name:'Surf Excel 1kg',cat:'fmcg',stock:31,unit:'packs',reorder:25,sell:110,buy:90},
+  {name:'Amul Butter 500g',cat:'fmcg',stock:14,unit:'pcs',reorder:20,sell:265,buy:240},
+  {name:'Tata Tea 500g',cat:'fmcg',stock:22,unit:'packs',reorder:20,sell:175,buy:148},
+  {name:'Maggi 12pk',cat:'fmcg',stock:35,unit:'pks',reorder:30,sell:145,buy:118},
+  {name:'Amul Ghee 1kg',cat:'fmcg',stock:9,unit:'tins',reorder:12,sell:640,buy:590},
+  {name:'Tomato',cat:'veg',stock:8,unit:'kg',reorder:15,sell:35,buy:28},
+  {name:'Onion',cat:'veg',stock:22,unit:'kg',reorder:20,sell:28,buy:22},
+  {name:'Potato',cat:'veg',stock:5,unit:'kg',reorder:15,sell:25,buy:20},
+];
+
+const pgs=[
+  {key:'sunrise',name:'Sunrise Stay',init:'SS',phone:'9811000001',bal:12400,limit:15000,days:18,txns:[{d:'7 Apr',a:5000,m:'UPI'},{d:'25 Mar',a:8000,m:'Cash'}]},
+  {key:'modern-home',name:'Modern Home PG',init:'MH',phone:'9811000002',bal:8900,limit:12000,days:12,txns:[{d:'13 Apr',a:3000,m:'Bank'},{d:'1 Apr',a:6000,m:'UPI'}]},
+  {key:'sunshine',name:'Sunshine PG',init:'SP',phone:'9811000003',bal:6800,limit:20000,days:4,txns:[{d:'21 Apr',a:10000,m:'UPI'},{d:'8 Apr',a:5000,m:'UPI'}]},
+  {key:'green-valley',name:'Green Valley PG',init:'GV',phone:'9811000004',bal:4200,limit:10000,days:7,txns:[{d:'18 Apr',a:5000,m:'Cash'}]},
+  {key:'city-boys',name:'City Boys PG',init:'CB',phone:'9811000005',bal:2100,limit:8000,days:2,txns:[{d:'24 Apr',a:4000,m:'UPI'}]},
+];
+
+const deliveries=[
+  {name:'Sunshine PG',addr:'14 Civil Lines',items:[{n:'Basmati Rice 5kg',q:3},{n:'Tata Salt 1kg',q:10},{n:'Amul Butter 500g',q:5}],done:false,cod:0},
+  {name:'Delhi Boys Hostel',addr:'7 Mall Road',items:[{n:'Fortune Oil 1L',q:6},{n:'Maggi 12pk',q:4}],done:false,cod:1500},
+  {name:'Modern Home PG',addr:'3 Vijay Nagar',items:[{n:'Aashirvaad Atta 10kg',q:3}],done:false,cod:0},
+  {name:'Friends PG',addr:'18 GTB Nagar',items:[{n:'Surf Excel 1kg',q:5},{n:'Ariel 1kg',q:3}],done:false,cod:1210},
+  {name:'City Boys PG',addr:'5 Kingsway Camp',items:[{n:'Tata Salt 1kg',q:8},{n:'Maggi 12pk',q:6}],done:true,cod:0},
+  {name:'Lotus PG',addr:'11 Hudson Lane',items:[{n:'Amul Ghee 1kg',q:4}],done:true,cod:2560},
+  {name:'Green Valley PG',addr:'22 Vishwas Nagar',items:[{n:'Aashirvaad Atta 10kg',q:5},{n:'Ariel 1kg',q:3}],done:true,cod:0},
+];
+
+const roles=[
+  {id:'owner',label:'Business Owner',short:'Owner',sub:'Full dashboard — all data & controls',icon:'R',user:'Rahul (Owner)',greet:'Good morning, Rahul ☀️'},
+  {id:'staff',label:'Shop Staff',short:'Staff',sub:'Orders, billing & stock — no financials',icon:'A',user:'Amit (Shop Staff)',greet:'Logged in as Amit'},
+  {id:'pg',label:'PG Owner',short:'PG',sub:'Order, track & view your own ledger',icon:'S',user:'Sunshine PG',greet:'Welcome back, Sunshine PG'},
+  {id:'driver',label:'Delivery Boy',short:'Driver',sub:'Today\'s drops & cash collection',icon:'R',user:'Raju (Delivery)',greet:'Hi Raju · 7 stops today'},
+];
+
+const navByRole={
+  owner:[
+    {id:'home',label:'Home'},{id:'orders',label:'Orders'},{id:'stock',label:'Stock'},{id:'payments',label:'Payments'},{id:'delivery',label:'Delivery'}
+  ],
+  staff:[
+    {id:'home',label:'Home'},{id:'orders',label:'Orders'},{id:'stock',label:'Stock'},{id:'delivery',label:'Delivery'}
+  ],
+  pg:[
+    {id:'home',label:'Home'},{id:'catalog',label:'Catalog'},{id:'orders',label:'My Orders'},{id:'ledger',label:'Ledger'}
+  ],
+  driver:[
+    {id:'home',label:'Today'},{id:'delivery',label:'Stops'}
+  ],
+};
+
+const navIcons={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3v-6h6v6h3a1 1 0 001-1V10"/></svg>',
+  orders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M9 12h6M9 16h4"/></svg>',
+  stock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>',
+  payments:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+  delivery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1"/></svg>',
+  catalog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>',
+  ledger:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/><path d="M12 11v6M9 14h6"/></svg>',
+};
+
+const statusFlow=['new','packed','dispatched','delivered'];
+const statusLabel={new:'New',packed:'Packed',dispatched:'Dispatched',delivered:'Delivered'};
+const statusClass={new:'b-new',packed:'b-packed',dispatched:'b-dispatched',delivered:'b-delivered'};
+const actionLabel={new:'Confirm & start packing',packed:'Mark as dispatched',dispatched:'Mark as delivered'};
+
+let orderStatusMap={};
+orders.forEach(o=>orderStatusMap[o.id]=o.status);
+
+let currentRole='owner';
+let filterStatus='all';
+let filterCatVal='all';
+let invSearch='';
+let currentOrderId=null;
+let currentPGIdx=null;
+let currentDeliveryIdx=null;
+let selectedMode='upi';
+let cart={};
+
+const PG_KEY='sunshine';
+
+function showScreen(s){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.remove('active'));
+  const next=document.getElementById('s-'+s);
+  if(next)next.classList.add('active');
+
+  const titles={
+    home:roleTitle(),orders:roleOrdersTitle(),'order-detail':'Order Detail',
+    stock:'Stock & Inventory',payments:'Payments & Khata','payment-detail':'Customer Ledger',
+    delivery:roleDeliveryTitle(),'delivery-detail':'Delivery Detail',
+    catalog:'Browse Catalog',cart:'Your Cart',ledger:'Your Ledger',
+    notif:'Notifications',roles:'Switch View'
+  };
+  const role=roles.find(r=>r.id===currentRole);
+  const subs={home:role.greet};
+  document.getElementById('tb-title').textContent=titles[s]||'Wholesale Wala';
+  document.getElementById('tb-sub').textContent=subs[s]||role.user;
+
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nav-'+s);
+  if(nb)nb.classList.add('active');
+
+  if(s==='home')renderHome();
+  if(s==='orders')renderOrders();
+  if(s==='stock')renderStock();
+  if(s==='payments')renderPayments();
+  if(s==='delivery')renderDelivery();
+  if(s==='catalog')renderCatalog();
+  if(s==='cart')renderCart();
+  if(s==='ledger')renderLedger();
+  if(s==='roles')renderRoles();
+}
+
+function roleTitle(){
+  return {owner:'Wholesale Wala',staff:'Staff Console',pg:'Wholesale Wala',driver:'My Day'}[currentRole];
+}
+function roleOrdersTitle(){
+  return currentRole==='pg'?'My Orders':'Orders';
+}
+function roleDeliveryTitle(){
+  return currentRole==='driver'?'My Stops':'Delivery';
+}
+
+function renderBottomNav(){
+  const items=navByRole[currentRole];
+  document.getElementById('bottomnav').innerHTML=items.map(it=>`
+    <button class="navbtn" id="nav-${it.id}" onclick="showScreen('${it.id}')">
+      ${navIcons[it.id]||navIcons.home}
+      ${it.label}${it.id==='cart'&&cartCount()?`<span class="cart-badge">${cartCount()}</span>`:''}
+    </button>`).join('');
+}
+
+function cartCount(){return Object.values(cart).reduce((a,b)=>a+b,0)}
+function cartTotal(){return Object.entries(cart).reduce((a,[n,q])=>{const it=inventory.find(i=>i.name===n);return a+(it?it.sell*q:0)},0)}
+
+function roleBanner(){
+  const r=roles.find(x=>x.id===currentRole);
+  return `<div class="role-banner"><span class="role-dot"></span>Viewing as <strong style="color:var(--text);font-weight:600;margin-left:2px">${r.user}</strong></div>`;
+}
+
+/* ============================ HOME ============================ */
+function renderHome(){
+  const el=document.getElementById('home-content');
+  if(currentRole==='owner')el.innerHTML=homeOwner();
+  else if(currentRole==='staff')el.innerHTML=homeStaff();
+  else if(currentRole==='pg')el.innerHTML=homePG();
+  else if(currentRole==='driver')el.innerHTML=homeDriver();
+}
+
+function homeOwner(){
+  return roleBanner()+`
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Today's Sales</div><div class="metric-val val-blue">₹18,420</div></div>
+      <div class="metric"><div class="metric-label">Collected</div><div class="metric-val val-green">₹12,300</div></div>
+      <div class="metric"><div class="metric-label">Outstanding</div><div class="metric-val val-red">₹84,600</div></div>
+      <div class="metric"><div class="metric-label">Gross Profit</div><div class="metric-val val-green">₹3,210</div></div>
+    </div>
+    <div class="sh">Active orders <span class="ndot"></span></div>
+    <div class="card" onclick="showScreen('orders')" style="cursor:pointer">
+      ${orders.slice(0,3).map((o,i)=>`<div class="order-row">
+        <div><div class="order-name">${o.name}</div><div class="order-sub">${o.items.length} items · ₹${o.amt.toLocaleString()}</div></div>
+        <span class="badge ${statusClass[orderStatusMap[o.id]]}">${statusLabel[orderStatusMap[o.id]]}</span>
+      </div>${i<2?'<div class="divider"></div>':''}`).join('')}
+      <div style="margin-top:10px;text-align:center;font-size:13px;color:var(--accent);font-weight:500">View all ${orders.length} orders →</div>
+    </div>
+    <div class="sh">Low stock alerts</div>
+    <div class="card" onclick="showScreen('stock')" style="cursor:pointer">
+      ${inventory.filter(i=>i.stock<=i.reorder).slice(0,2).map(i=>`<div class="item-row"><div><div style="font-size:13px;font-weight:600">${i.name}</div><div class="stock-low">${i.stock} ${i.unit} · reorder ${i.reorder}</div></div><button class="btn btn-sm" onclick="event.stopPropagation();toast('Reorder created!')">Reorder</button></div>`).join('')}
+      <div style="margin-top:10px;text-align:center;font-size:13px;color:var(--accent);font-weight:500">View inventory →</div>
+    </div>
+    <div class="sh">Payment overdue</div>
+    <div class="card" onclick="showScreen('payments')" style="cursor:pointer">
+      ${pgs.filter(p=>p.days>10).slice(0,2).map((p,i,a)=>`<div class="row-flex" style="justify-content:space-between"><div class="row-flex"><div class="avatar">${p.init}</div><div><div style="font-size:13px;font-weight:600">${p.name}</div><div style="font-size:11px;color:var(--text3)">₹${p.bal.toLocaleString()} · ${p.days} days</div></div></div><span class="badge b-overdue">Overdue</span></div>${i<a.length-1?'<div class="divider"></div>':''}`).join('')}
+      <div style="margin-top:10px;text-align:center;font-size:13px;color:var(--accent);font-weight:500">View all outstanding →</div>
+    </div>`;
+}
+
+function homeStaff(){
+  const news=orders.filter(o=>orderStatusMap[o.id]==='new').length;
+  const packed=orders.filter(o=>orderStatusMap[o.id]==='packed').length;
+  const lows=inventory.filter(i=>i.stock<=i.reorder).length;
+  return roleBanner()+`
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">New orders</div><div class="metric-val val-blue">${news}</div></div>
+      <div class="metric"><div class="metric-label">To dispatch</div><div class="metric-val val-blue">${packed}</div></div>
+      <div class="metric"><div class="metric-label">Low stock</div><div class="metric-val val-red">${lows}</div></div>
+      <div class="metric"><div class="metric-label">Today billed</div><div class="metric-val">₹18,420</div></div>
+    </div>
+    <div class="sh">Quick actions</div>
+    <div class="card" style="padding:12px 14px">
+      <button class="btn btn-primary" style="margin-bottom:8px" onclick="toast('New order entry opened')">+ New order</button>
+      <button class="btn" onclick="showScreen('stock')">Update stock</button>
+    </div>
+    <div class="sh">Orders waiting on you</div>
+    <div class="card" onclick="showScreen('orders')" style="cursor:pointer">
+      ${orders.filter(o=>['new','packed'].includes(orderStatusMap[o.id])).slice(0,3).map((o,i,a)=>`<div class="order-row"><div><div class="order-name">${o.name}</div><div class="order-sub">${o.id} · ${o.items.length} items</div></div><span class="badge ${statusClass[orderStatusMap[o.id]]}">${statusLabel[orderStatusMap[o.id]]}</span></div>${i<a.length-1?'<div class="divider"></div>':''}`).join('')}
+    </div>
+    <div class="sh">Items running low</div>
+    <div class="card" onclick="showScreen('stock')" style="cursor:pointer">
+      ${inventory.filter(i=>i.stock<=i.reorder).slice(0,3).map((i,k,a)=>`<div class="item-row" style="${k===a.length-1?'border:none':''}"><div><div style="font-size:13px;font-weight:600">${i.name}</div><div class="stock-low">${i.stock} ${i.unit}</div></div><div style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace;color:var(--red)">${i.stock}</div></div>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px">Payments tab is hidden for staff</div>`;
+}
+
+function homePG(){
+  const me=pgs.find(p=>p.key===PG_KEY);
+  const myOrders=orders.filter(o=>o.owner===PG_KEY);
+  const active=myOrders.find(o=>orderStatusMap[o.id]!=='delivered');
+  const recent=myOrders.filter(o=>orderStatusMap[o.id]==='delivered').slice(0,2);
+  return roleBanner()+`
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:12px"><div class="avatar avatar-lg">${me.init}</div><div><div style="font-size:15px;font-weight:600">${me.name}</div><div style="font-size:12px;color:var(--text3)">Kamla Nagar · 120 residents</div></div></div>
+      <div class="divider" style="margin:0 0 12px"></div>
+      <div style="display:flex;justify-content:space-between">
+        <div><div style="font-size:11px;color:var(--text3)">My outstanding</div><div style="font-size:18px;font-weight:600;color:var(--red);font-family:'DM Mono',monospace">₹${me.bal.toLocaleString()}</div></div>
+        <div style="text-align:right"><div style="font-size:11px;color:var(--text3)">Credit limit</div><div style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace">₹${me.limit.toLocaleString()}</div></div>
+      </div>
+    </div>
+    ${active?`<div class="sh">Order in progress</div>
+    <div class="card" onclick="openOrder('${active.id}')" style="cursor:pointer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:13px;font-weight:600">${active.id}</span><span class="badge ${statusClass[orderStatusMap[active.id]]}">${statusLabel[orderStatusMap[active.id]]}</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">${active.items.length} items · ₹${active.amt.toLocaleString()}</div>
+      <div style="font-size:13px;color:var(--text2)">${active.items.map(i=>i.n+' ×'+i.q).join(', ')}</div>
+    </div>`:''}
+    <div class="sh">Quick reorder</div>
+    ${['Basmati Rice 5kg','Tata Salt 1kg','Fortune Oil 1L'].map(n=>{const it=inventory.find(i=>i.name===n);return `<div class="card-flat" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:600">${n}</div><div style="font-size:12px;color:var(--text3)">₹${it.sell} per ${it.unit.replace(/s$/,'')}</div></div><button class="btn btn-sm" onclick="addToCart('${n}')">+ Add</button></div>`}).join('')}
+    <div style="margin-top:10px"><button class="btn" onclick="showScreen('catalog')">Browse full catalog →</button></div>
+    ${recent.length?`<div class="sh">Recent deliveries</div>${recent.map(o=>`<div class="card-flat" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:600">${o.id}</div><div style="font-size:12px;color:var(--text3)">${o.items.length} items · ₹${o.amt.toLocaleString()}</div></div><span class="badge b-delivered">Delivered</span></div>`).join('')}`:''}`;
+}
+
+function homeDriver(){
+  const pending=deliveries.filter(d=>!d.done).length;
+  const done=deliveries.filter(d=>d.done).length;
+  const cod=deliveries.filter(d=>!d.done).reduce((a,b)=>a+b.cod,0);
+  return roleBanner()+`
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Pending stops</div><div class="metric-val val-blue">${pending}</div></div>
+      <div class="metric"><div class="metric-label">Delivered</div><div class="metric-val val-green">${done}</div></div>
+      <div class="metric"><div class="metric-label">Cash to collect</div><div class="metric-val val-red">₹${cod.toLocaleString()}</div></div>
+      <div class="metric"><div class="metric-label">Total stops</div><div class="metric-val">${deliveries.length}</div></div>
+    </div>
+    <div class="sh">Next stop</div>
+    ${(()=>{const next=deliveries.find(d=>!d.done);if(!next)return '<div class="card"><div style="text-align:center;padding:18px 0;color:var(--green);font-weight:600">🎉 All stops done!</div></div>';const i=deliveries.indexOf(next);return `<div class="card" onclick="openDelivery(${i})" style="cursor:pointer">
+      <div style="font-size:15px;font-weight:700;margin-bottom:2px">${next.name}</div>
+      <div style="font-size:13px;color:var(--text3);margin-bottom:10px">${next.addr}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">${next.items.length} items${next.cod?` · Collect ₹${next.cod.toLocaleString()}`:''}</div>
+      <button class="btn btn-primary" style="padding:9px" onclick="event.stopPropagation();driverMark(${i})">Mark delivered</button>
+    </div>`})()}
+    <div class="sh">All today's stops</div>
+    <div class="card" onclick="showScreen('delivery')" style="cursor:pointer">
+      ${deliveries.slice(0,3).map((d,i,a)=>`<div class="row-flex" style="justify-content:space-between"><div><div style="font-size:13px;font-weight:600">${d.name}</div><div style="font-size:11px;color:var(--text3)">${d.addr}</div></div><span class="badge ${d.done?'b-delivered':'b-dispatched'}">${d.done?'Done':'Pending'}</span></div>${i<a.length-1?'<div class="divider"></div>':''}`).join('')}
+      <div style="margin-top:10px;text-align:center;font-size:13px;color:var(--accent);font-weight:500">View all ${deliveries.length} stops →</div>
+    </div>`;
+}
+
+/* ============================ ORDERS ============================ */
+function renderOrders(){
+  const el=document.getElementById('orders-content');
+  if(currentRole==='pg'){renderOrdersPG(el);return}
+  let list=orders;
+  if(currentRole==='staff')list=orders.filter(o=>['new','packed','dispatched'].includes(orderStatusMap[o.id]));
+  const counts={
+    all:list.length,
+    new:list.filter(o=>orderStatusMap[o.id]==='new').length,
+    packed:list.filter(o=>orderStatusMap[o.id]==='packed').length,
+    dispatched:list.filter(o=>orderStatusMap[o.id]==='dispatched').length,
+    delivered:list.filter(o=>orderStatusMap[o.id]==='delivered').length,
+  };
+  const filtered=list.filter(o=>filterStatus==='all'||orderStatusMap[o.id]===filterStatus);
+  el.innerHTML=roleBanner()+`
+    <div class="switcher">
+      <button class="sw ${filterStatus==='all'?'active':''}" onclick="setOrderFilter('all')">All (${counts.all})</button>
+      <button class="sw ${filterStatus==='new'?'active':''}" onclick="setOrderFilter('new')">New (${counts.new})</button>
+      <button class="sw ${filterStatus==='packed'?'active':''}" onclick="setOrderFilter('packed')">Packed (${counts.packed})</button>
+      <button class="sw ${filterStatus==='dispatched'?'active':''}" onclick="setOrderFilter('dispatched')">Out (${counts.dispatched})</button>
+      ${currentRole==='owner'?`<button class="sw ${filterStatus==='delivered'?'active':''}" onclick="setOrderFilter('delivered')">Done (${counts.delivered})</button>`:''}
+    </div>
+    ${filtered.length?filtered.map(o=>`<div class="card" onclick="openOrder('${o.id}')" style="cursor:pointer">
+      <div class="order-row">
+        <div><div class="order-name">${o.name}</div><div class="order-sub">${o.id} · ${o.items.length} items · ₹${o.amt.toLocaleString()}</div></div>
+        <span class="badge ${statusClass[orderStatusMap[o.id]]}">${statusLabel[orderStatusMap[o.id]]}</span>
+      </div>
+    </div>`).join(''):'<div style="text-align:center;color:var(--text3);padding:30px 0">No orders here</div>'}`;
+}
+
+function renderOrdersPG(el){
+  const myOrders=orders.filter(o=>o.owner===PG_KEY);
+  el.innerHTML=roleBanner()+`
+    <div style="font-size:13px;color:var(--text3);margin-bottom:14px">${myOrders.length} orders placed by you</div>
+    ${myOrders.map(o=>`<div class="card" onclick="openOrder('${o.id}')" style="cursor:pointer">
+      <div class="order-row">
+        <div><div class="order-name">${o.id}</div><div class="order-sub">${o.items.length} items · ₹${o.amt.toLocaleString()}</div></div>
+        <span class="badge ${statusClass[orderStatusMap[o.id]]}">${statusLabel[orderStatusMap[o.id]]}</span>
+      </div>
+    </div>`).join('')}`;
+}
+
+function setOrderFilter(f){filterStatus=f;renderOrders()}
+
+function openOrder(id){
+  currentOrderId=id;
+  const o=orders.find(x=>x.id===id);
+  const s=orderStatusMap[id];
+  const stepNames=['Order placed','Confirmed & packing','Dispatched','Delivered'];
+  const curIdx=statusFlow.indexOf(s);
+  const itemsHtml=o.items.map(i=>`<div class="item-row"><div><div style="font-size:13px;font-weight:600">${i.n}</div></div><div style="text-align:right"><div style="font-size:13px;font-weight:500">×${i.q}</div><div style="font-size:12px;color:var(--text3)">₹${(i.q*i.p).toLocaleString()}</div></div></div>`).join('');
+  const stepsHtml=statusFlow.map((st,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:4px">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="step-dot ${i<curIdx?'step-done':i===curIdx?'step-active':''}">${i<curIdx?'✓':i+1}</div>
+        ${i<3?'<div class="step-line"></div>':''}
+      </div>
+      <div style="padding-top:2px"><div style="font-size:13px;font-weight:${i===curIdx?600:400};color:${i<=curIdx?'var(--text)':'var(--text3)'}">${stepNames[i]}</div></div>
+    </div>`).join('');
+
+  const canAdvance=['owner','staff'].includes(currentRole)&&s!=='delivered';
+  document.getElementById('od-content').innerHTML=roleBanner()+`
+    <div style="margin-bottom:4px"><span class="badge ${statusClass[s]}">${statusLabel[s]}</span></div>
+    <div style="font-size:18px;font-weight:700;margin:8px 0 2px;letter-spacing:-.4px">${currentRole==='pg'?o.id:o.name}</div>
+    <div style="font-size:13px;color:var(--text3);margin-bottom:2px">${currentRole==='pg'?'Your order':o.addr}</div>
+    <div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:14px">${currentRole==='pg'?o.addr:o.id}</div>
+    <div class="sh">Items</div>
+    <div class="card" style="padding:0 16px">${itemsHtml}</div>
+    <div style="display:flex;justify-content:space-between;font-weight:600;padding:4px 0 14px;font-size:15px"><span>Total</span><span style="font-family:'DM Mono',monospace">₹${o.amt.toLocaleString()}</span></div>
+    <div class="sh">${currentRole==='pg'?'Tracking':'Journey'}</div>
+    <div class="card">${stepsHtml}</div>
+    ${canAdvance?`<button class="btn btn-primary" onclick="advanceOrder()">${actionLabel[s]}</button>`:''}
+    ${currentRole==='pg'&&s!=='delivered'?`<div style="font-size:12px;color:var(--text3);text-align:center;margin-top:8px">You'll get a WhatsApp update when it ships</div>`:''}
+    ${currentRole==='pg'&&s==='delivered'?`<button class="btn btn-primary" onclick="toast('Reorder added to cart')">Reorder same items</button>`:''}
+  `;
+  showScreen('order-detail');
+}
+
+function advanceOrder(){
+  const s=orderStatusMap[currentOrderId];
+  const idx=statusFlow.indexOf(s);
+  if(idx<statusFlow.length-1){
+    orderStatusMap[currentOrderId]=statusFlow[idx+1];
+    toast(statusFlow[idx+1]==='delivered'?'Marked delivered! Customer notified.':'Status updated!');
+    openOrder(currentOrderId);
+  }
+}
+
+/* ============================ STOCK ============================ */
+function renderStock(){
+  const el=document.getElementById('stock-content');
+  const filtered=inventory.filter(i=>(filterCatVal==='all'||i.cat===filterCatVal)&&i.name.toLowerCase().includes(invSearch.toLowerCase()));
+  const showCost=currentRole==='owner';
+  el.innerHTML=roleBanner()+`
+    <input type="text" placeholder="Search items…" id="inv-search" value="${invSearch}" oninput="invSearch=this.value;renderStock()" style="margin-bottom:12px">
+    <div class="switcher">
+      <button class="sw ${filterCatVal==='all'?'active':''}" onclick="setCat('all')">All</button>
+      <button class="sw ${filterCatVal==='grain'?'active':''}" onclick="setCat('grain')">Grains</button>
+      <button class="sw ${filterCatVal==='fmcg'?'active':''}" onclick="setCat('fmcg')">FMCG</button>
+      <button class="sw ${filterCatVal==='veg'?'active':''}" onclick="setCat('veg')">Veg</button>
+    </div>
+    ${filtered.map(i=>{
+      const low=i.stock<=i.reorder;
+      const pct=Math.min(100,Math.round((i.stock/i.reorder)*100));
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:14px;font-weight:600">${i.name}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${showCost?`Sell ₹${i.sell} · Buy ₹${i.buy}`:`₹${i.sell} per ${i.unit.replace(/s$/,'')}`}</div></div>
+          <div style="text-align:right"><div style="font-size:18px;font-weight:600;font-family:'DM Mono',monospace">${i.stock}</div><div class="${low?'stock-low':'stock-ok'}">${low?'Low':'In stock'}</div></div>
+        </div>
+        <div class="prog-wrap"><div class="prog" style="width:${pct}%;background:${low?'var(--red)':'var(--green)'}"></div></div>
+        ${currentRole==='staff'?`<div style="margin-top:10px;display:flex;gap:6px"><button class="btn btn-sm" onclick="toast('Stock adjusted')">+ Add stock</button>${low?`<button class="btn btn-sm" onclick="toast('Reorder request sent')">Request reorder</button>`:''}</div>`:''}
+        ${currentRole==='owner'&&low?`<button class="btn btn-sm" style="margin-top:10px" onclick="toast('Reorder placed')">Reorder ${i.reorder} ${i.unit}</button>`:''}
+      </div>`;
+    }).join('')}`;
+}
+
+function setCat(c){filterCatVal=c;renderStock()}
+
+/* ============================ PAYMENTS (owner only) ============================ */
+function renderPayments(){
+  const el=document.getElementById('payments-content');
+  el.innerHTML=roleBanner()+`
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Total outstanding</div><div class="metric-val val-red">₹84,600</div></div>
+      <div class="metric"><div class="metric-label">Collected today</div><div class="metric-val val-green">₹12,300</div></div>
+    </div>
+    <div class="sh">PG owner balances</div>
+    ${pgs.map((p,i)=>`<div class="card" onclick="openPayment(${i})" style="cursor:pointer">
+      <div class="row-flex" style="justify-content:space-between">
+        <div class="row-flex"><div class="avatar">${p.init}</div><div><div style="font-size:14px;font-weight:600">${p.name}</div><div style="font-size:12px;color:var(--text3)">${p.phone}</div></div></div>
+        <div style="text-align:right"><div style="font-size:16px;font-weight:600;color:var(--red);font-family:'DM Mono',monospace">₹${p.bal.toLocaleString()}</div><div style="font-size:11px;color:${p.days>14?'var(--red)':'var(--text3)'}">${p.days}d overdue</div></div>
+      </div>
+      <div class="prog-wrap"><div class="prog" style="width:${Math.min(100,Math.round((p.bal/p.limit)*100))}%;background:${p.bal/p.limit>0.8?'var(--red)':'var(--accent)'}"></div></div>
+    </div>`).join('')}`;
+}
+
+function openPayment(i){
+  currentPGIdx=i;
+  const p=pgs[i];
+  const pct=Math.min(100,Math.round((p.bal/p.limit)*100));
+  const txnHtml=p.txns.map(t=>`<div class="card-flat" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:600">Payment received</div><div style="font-size:12px;color:var(--text3)">${t.d} · ${t.m}</div></div><div style="font-size:14px;font-weight:600;color:var(--green);font-family:'DM Mono',monospace">+₹${t.a.toLocaleString()}</div></div>`).join('');
+  document.getElementById('pd-content').innerHTML=`
+    <div class="card">
+      <div class="row-flex" style="margin-bottom:14px"><div class="avatar avatar-lg">${p.init}</div><div><div style="font-size:16px;font-weight:700">${p.name}</div><div style="font-size:13px;color:var(--text3)">${p.phone}</div></div></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)"><span style="font-size:13px;color:var(--text3)">Outstanding</span><span style="font-size:18px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace">₹${p.bal.toLocaleString()}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--border)"><span style="font-size:13px;color:var(--text3)">Credit limit</span><span style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace">₹${p.limit.toLocaleString()}</span></div>
+      <div style="font-size:11px;color:var(--text3);margin:6px 0 4px">Credit used ${pct}%</div>
+      <div class="prog-wrap"><div class="prog" style="width:${pct}%;background:${pct>80?'var(--red)':'var(--accent)'}"></div></div>
+    </div>
+    <div class="sh">Record payment</div>
+    <div class="card">
+      <div style="margin-bottom:10px"><div style="font-size:12px;color:var(--text3);margin-bottom:6px;font-weight:500">Amount (₹)</div><input type="number" id="pay-amt" placeholder="Enter amount"></div>
+      <div style="margin-bottom:14px"><div style="font-size:12px;color:var(--text3);margin-bottom:6px;font-weight:500">Mode</div><div style="display:flex;gap:8px"><button class="btn btn-sm sw active" id="m-upi" onclick="selMode('upi')">UPI</button><button class="btn btn-sm sw" id="m-cash" onclick="selMode('cash')">Cash</button><button class="btn btn-sm sw" id="m-bank" onclick="selMode('bank')">Bank</button></div></div>
+      <button class="btn btn-primary" onclick="recordPay()">Record payment</button>
+    </div>
+    <div class="sh">Transaction history</div>
+    ${txnHtml}
+  `;
+  showScreen('payment-detail');
+}
+
+function selMode(m){
+  selectedMode=m;
+  ['upi','cash','bank'].forEach(x=>{const el=document.getElementById('m-'+x);if(el)el.classList.toggle('active',x===m)});
+}
+
+function recordPay(){
+  const v=parseInt(document.getElementById('pay-amt').value);
+  if(!v||v<=0){toast('Enter a valid amount');return}
+  toast('₹'+v.toLocaleString()+' recorded. WhatsApp sent!');
+  document.getElementById('pay-amt').value='';
+}
+
+/* ============================ DELIVERY ============================ */
+function renderDelivery(){
+  const el=document.getElementById('delivery-content');
+  if(currentRole==='driver'){renderDeliveryDriver(el);return}
+  const pending=deliveries.filter(d=>!d.done);
+  const done=deliveries.filter(d=>d.done);
+  el.innerHTML=roleBanner()+`
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Today's drops</div><div class="metric-val val-blue">${deliveries.length}</div></div>
+      <div class="metric"><div class="metric-label">Delivered</div><div class="metric-val val-green">${done.length}</div></div>
+    </div>
+    <div class="sh">Pending (${pending.length})</div>
+    ${pending.map(d=>{const i=deliveries.indexOf(d);return `<div class="card" style="cursor:pointer" onclick="openDelivery(${i})"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:14px;font-weight:600">${d.name}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${d.addr} · ${d.items.length} items</div></div><span class="badge b-dispatched">Pending</span></div></div>`}).join('')}
+    ${done.length?`<div class="sh">Completed (${done.length})</div>${done.map(d=>`<div class="card" style="opacity:.55"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:14px;font-weight:600">${d.name}</div><div style="font-size:12px;color:var(--text3)">${d.addr}</div></div><span class="badge b-delivered">Done</span></div></div>`).join('')}`:''}`;
+}
+
+function renderDeliveryDriver(el){
+  el.innerHTML=roleBanner()+`
+    <div style="font-size:13px;color:var(--text3);margin-bottom:14px">Optimised route · 7 stops</div>
+    ${deliveries.map((d,i)=>`<div class="card" style="${d.done?'opacity:.55':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:${d.done?0:10}px">
+        <div style="display:flex;gap:10px"><div class="avatar" style="background:${d.done?'var(--green-bg)':'var(--accent-bg)'};color:${d.done?'var(--green)':'var(--accent)'}">${i+1}</div>
+        <div><div style="font-size:14px;font-weight:600">${d.name}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${d.addr}</div><div style="font-size:11px;color:var(--text2);margin-top:2px">${d.items.length} items${d.cod?` · COD ₹${d.cod.toLocaleString()}`:''}</div></div></div>
+        <span class="badge ${d.done?'b-delivered':'b-dispatched'}">${d.done?'Done':'Pending'}</span>
+      </div>
+      ${!d.done?`<div style="display:flex;gap:6px"><button class="btn btn-primary" style="padding:9px;flex:1" onclick="driverMark(${i})">Delivered</button><button class="btn" style="padding:9px;width:auto" onclick="toast('Owner alerted')">⚠ Issue</button></div>`:''}
+    </div>`).join('')}`;
+}
+
+function openDelivery(i){
+  currentDeliveryIdx=i;
+  const d=deliveries[i];
+  document.getElementById('dd-content').innerHTML=`
+    <div class="card">
+      <div style="font-size:17px;font-weight:700;margin-bottom:4px">${d.name}</div>
+      <div style="font-size:13px;color:var(--text3);margin-bottom:12px">${d.addr}</div>
+      <div class="sh" style="margin-top:0">Items to deliver</div>
+      ${d.items.map(it=>`<div class="item-row"><span style="font-size:13px;font-weight:500">${it.n}</span><span style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace">×${it.q}</span></div>`).join('')}
+      ${d.cod?`<div class="item-row" style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px"><span style="font-size:13px;font-weight:600;color:var(--red)">Cash to collect</span><span style="font-size:14px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace">₹${d.cod.toLocaleString()}</span></div>`:''}
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:8px" onclick="markDelivered()">Mark as delivered</button>
+    <button class="btn" onclick="flagIssue()">Flag an issue</button>
+  `;
+  showScreen('delivery-detail');
+}
+
+function markDelivered(){
+  deliveries[currentDeliveryIdx].done=true;
+  toast(deliveries[currentDeliveryIdx].name+' — delivered!');
+  showScreen('delivery');
+}
+
+function flagIssue(){
+  toast('Issue flagged! Owner alerted.');
+  showScreen('delivery');
+}
+
+function driverMark(i){
+  deliveries[i].done=true;
+  toast(deliveries[i].name+' — delivered!');
+  if(currentRole==='driver')showScreen('home');else renderDelivery();
+}
+
+/* ============================ CATALOG (PG only) ============================ */
+function renderCatalog(){
+  const el=document.getElementById('catalog-content');
+  const filtered=inventory.filter(i=>(filterCatVal==='all'||i.cat===filterCatVal)&&i.name.toLowerCase().includes(invSearch.toLowerCase()));
+  el.innerHTML=roleBanner()+`
+    <input type="text" placeholder="Search products…" value="${invSearch}" oninput="invSearch=this.value;renderCatalog()" style="margin-bottom:12px">
+    <div class="switcher">
+      <button class="sw ${filterCatVal==='all'?'active':''}" onclick="setCat('all');renderCatalog()">All</button>
+      <button class="sw ${filterCatVal==='grain'?'active':''}" onclick="setCat('grain');renderCatalog()">Grains</button>
+      <button class="sw ${filterCatVal==='fmcg'?'active':''}" onclick="setCat('fmcg');renderCatalog()">FMCG</button>
+      <button class="sw ${filterCatVal==='veg'?'active':''}" onclick="setCat('veg');renderCatalog()">Veg</button>
+    </div>
+    ${filtered.map(i=>{
+      const q=cart[i.name]||0;
+      return `<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">${i.name}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">₹${i.sell} per ${i.unit.replace(/s$/,'')}</div>${i.stock<=i.reorder?'<div class="stock-low" style="margin-top:2px">Limited stock</div>':''}</div>
+        ${q?`<div class="qty-ctrl"><button class="qty-btn" onclick="changeQty('${i.name}',-1)">−</button><span class="qty-val">${q}</span><button class="qty-btn" onclick="changeQty('${i.name}',1)">+</button></div>`:`<button class="btn btn-sm" onclick="addToCart('${i.name}')">+ Add</button>`}
+      </div>`;
+    }).join('')}
+    ${cartCount()?`<div style="height:80px"></div><div style="position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);margin:0 -20px;padding:12px 20px"><button class="btn btn-primary" onclick="showScreen('cart')">View cart · ${cartCount()} items · ₹${cartTotal().toLocaleString()}</button></div>`:''}`;
+}
+
+function addToCart(n){cart[n]=(cart[n]||0)+1;toast(n+' added');renderCatalog();renderBottomNav()}
+function changeQty(n,d){cart[n]=(cart[n]||0)+d;if(cart[n]<=0)delete cart[n];renderCatalog();renderBottomNav()}
+
+function renderCart(){
+  const el=document.getElementById('cart-content');
+  const items=Object.entries(cart);
+  if(!items.length){el.innerHTML=roleBanner()+'<div style="text-align:center;color:var(--text3);padding:30px 0">Cart is empty</div><button class="btn" onclick="showScreen(\'catalog\')">Browse catalog</button>';return}
+  el.innerHTML=roleBanner()+`
+    <div class="sh">${cartCount()} items</div>
+    <div class="card" style="padding:0 16px">
+      ${items.map(([n,q])=>{const it=inventory.find(i=>i.name===n);return `<div class="item-row"><div><div style="font-size:13px;font-weight:600">${n}</div><div style="font-size:12px;color:var(--text3)">₹${it.sell} × ${q}</div></div><div class="qty-ctrl"><button class="qty-btn" onclick="changeQty('${n}',-1);renderCart()">−</button><span class="qty-val">${q}</span><button class="qty-btn" onclick="changeQty('${n}',1);renderCart()">+</button></div></div>`}).join('')}
+    </div>
+    <div style="display:flex;justify-content:space-between;padding:6px 0 14px;font-size:15px;font-weight:600"><span>Total</span><span style="font-family:'DM Mono',monospace">₹${cartTotal().toLocaleString()}</span></div>
+    <button class="btn btn-primary" onclick="placeOrder()">Place order</button>`;
+}
+
+function placeOrder(){
+  cart={};
+  toast('Order placed! WhatsApp confirmation sent.');
+  renderBottomNav();
+  showScreen('home');
+}
+
+/* ============================ LEDGER (PG only) ============================ */
+function renderLedger(){
+  const me=pgs.find(p=>p.key===PG_KEY);
+  const myOrders=orders.filter(o=>o.owner===PG_KEY);
+  const el=document.getElementById('ledger-content');
+  const pct=Math.min(100,Math.round((me.bal/me.limit)*100));
+  el.innerHTML=roleBanner()+`
+    <div class="card">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">My outstanding</div>
+      <div style="font-size:32px;font-weight:700;color:var(--red);font-family:'DM Mono',monospace;letter-spacing:-.5px">₹${me.bal.toLocaleString()}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">Credit limit ₹${me.limit.toLocaleString()} · ${pct}% used</div>
+      <div class="prog-wrap" style="margin-top:8px"><div class="prog" style="width:${pct}%;background:${pct>80?'var(--red)':'var(--accent)'}"></div></div>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:14px" onclick="toast('UPI app opened')">Pay now via UPI</button>
+    <div class="sh">My recent payments</div>
+    ${me.txns.map(t=>`<div class="card-flat" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:600">Payment</div><div style="font-size:12px;color:var(--text3)">${t.d} · ${t.m}</div></div><div style="font-size:14px;font-weight:600;color:var(--green);font-family:'DM Mono',monospace">+₹${t.a.toLocaleString()}</div></div>`).join('')}
+    <div class="sh">My orders billed</div>
+    ${myOrders.slice(0,5).map(o=>`<div class="card-flat" style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:13px;font-weight:600">${o.id}</div><div style="font-size:12px;color:var(--text3)">${o.items.length} items</div></div><div style="font-size:14px;font-weight:600;font-family:'DM Mono',monospace">₹${o.amt.toLocaleString()}</div></div>`).join('')}`;
+}
+
+/* ============================ ROLES ============================ */
+function renderRoles(){
+  document.getElementById('roles-list').innerHTML=roles.map(r=>`
+    <div class="card" onclick="selectRole('${r.id}')" style="cursor:pointer">
+      <div class="row-flex">
+        <div class="avatar avatar-lg" style="${r.id===currentRole?'background:var(--accent-bg);color:var(--accent)':''}">${r.icon}</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:600">${r.label}</div><div style="font-size:12px;color:var(--text3);margin-top:2px">${r.sub}</div></div>
+        ${r.id===currentRole?'<span style="font-size:12px;color:var(--accent);font-weight:600">Active</span>':'<span style="font-size:14px;color:var(--text3)">→</span>'}
+      </div>
+    </div>`).join('');
+}
+
+function selectRole(r){
+  currentRole=r;
+  filterStatus='all';
+  filterCatVal='all';
+  invSearch='';
+  cart={};
+  const rl=roles.find(x=>x.id===r);
+  document.getElementById('role-pill').textContent=rl.short;
+  renderBottomNav();
+  updateRoleTags();
+  showScreen('home');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function updateRoleTags(){
+  const el=document.getElementById('role-tags');
+  if(!el)return;
+  el.innerHTML=roles.map(r=>`<span class="info-tag ${r.id===currentRole?'active':''}" onclick="selectRole('${r.id}')">${r.label}</span>`).join('');
+}
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();
+}
+updateClock();setInterval(updateClock,10000);
+
+updateRoleTags();
+renderBottomNav();
+showScreen('home');
+</script>
+</body>
+</html>
